@@ -71,9 +71,38 @@ with right:
 
 # Information
 st.subheader("Project Objective")
-
-st.write(
-    "APIx collects airfare information from multiple sources, "
-    "analyses route-wise price movements and calculates an "
-    "overall Airfare Price Index to understand airfare inflation."
+# Period selection
+period = st.selectbox(
+    "Select Time Period",
+    ["Day", "Week", "Month"]
 )
+
+# Convert date column
+df["date"] = pd.to_datetime(df["date"])
+
+# Group data based on selected period
+if period == "Day":
+    df["period"] = df["date"].dt.strftime("%Y-%m-%d")
+
+elif period == "Week":
+    df["period"] = (
+        df["date"].dt.to_period("W").apply(lambda x: str(x.start_time.date()))
+    )
+
+elif period == "Month":
+    df["period"] = df["date"].dt.strftime("%Y-%m")
+
+# Display period-wise average airfare
+period_data = (
+    df.groupby("period")["average_fare"]
+    .mean()
+    .reset_index()
+)
+
+st.subheader(f"{period}-wise Average Airfare")
+st.dataframe(period_data, use_container_width=True)
+
+st.line_chart(
+    period_data.set_index("period")["average_fare"]
+)
+
