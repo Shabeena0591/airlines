@@ -1,4 +1,4 @@
-```python
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -264,4 +264,4 @@ st.download_button(
     file_name="APIx_Report.csv",
     mime="text/csv"
 )
-```
+
